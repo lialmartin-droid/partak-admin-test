@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173d2c">
+  <title>Jizerský parťák | Administrace</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">JP</div>
+        <div>
+          <strong>Jizerský parťák</strong>
+          <span>Administrace</span>
+        </div>
+      </div>
+
+      <div class="mode-card">
+        <div>
+          <small>Datový režim</small>
+          <strong id="modeLabel">TESTOVACÍ</strong>
+        </div>
+        <button class="mode-toggle" id="modeToggle" type="button" aria-label="Přepnout datový režim"><span></span></button>
+      </div>
+
+      <nav class="side-nav" aria-label="Administrace">
+        <button class="nav-item active" data-view="dashboard"><span>⌂</span>Přehled</button>
+        <button class="nav-item" data-view="jobs"><span>▣</span>Zakázky <b class="nav-count" id="jobsCount">0</b></button>
+        <button class="nav-item" data-view="customers"><span>👤</span>Zákazníci</button>
+        <button class="nav-item" data-view="invoices"><span>▤</span>Faktury</button>
+        <button class="nav-item" data-view="income"><span>↗</span>Příjmy</button>
+        <button class="nav-item" data-view="expenses"><span>↘</span>Výdaje</button>
+        <button class="nav-item" data-view="tax"><span>%</span>Daňová rezerva</button>
+        <button class="nav-item" data-view="history"><span>↻</span>Historie</button>
+        <button class="nav-item" data-view="export"><span>⇩</span>Export / záloha</button>
+      </nav>
+
+      <div class="sidebar-note">
+        <strong>Lokální prototyp</strong>
+        <span>Data se ukládají pouze do tohoto prohlížeče.</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Menu">☰</button>
+        <div>
+          <p class="eyebrow" id="pageEyebrow">Administrace</p>
+          <h1 id="pageTitle">Přehled</h1>
+        </div>
+        <div class="top-actions">
+          <span class="mode-pill" id="modePill">TEST</span>
+          <button class="button primary" id="newJobButton">+ Nová zakázka</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="view-dashboard">
+          <div class="alert test-alert" id="modeInfo">
+            <strong>Testovací režim je zapnutý.</strong>
+            Záznamy používají vlastní řadu TEST a nikdy se nezapočítají do ostrých financí.
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><span>Aktivní zakázky</span><strong id="statActiveJobs">0</strong><small id="statActiveJobsSub">—</small></article>
+            <article class="stat-card"><span>Čeká na zaplacení</span><strong id="statUnpaid">0 Kč</strong><small id="statUnpaidSub">0 faktur</small></article>
+            <article class="stat-card"><span>Příjmy tento měsíc</span><strong id="statMonthIncome">0 Kč</strong><small>zapsané platby</small></article>
+            <article class="stat-card"><span>Výdaje tento měsíc</span><strong id="statMonthExpenses">0 Kč</strong><small>materiál, doprava, ostatní</small></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head"><div><span class="eyebrow">Práce</span><h2>Nejbližší zakázky</h2></div><button class="link-button" data-go="jobs">Všechny zakázky</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Zakázka</th><th>Zákazník</th><th>Termín</th><th>Stav</th><th>Cena</th></tr></thead><tbody id="upcomingJobsBody"></tbody></table></div>
+              <div class="empty" id="upcomingEmpty">Zatím nejsou žádné naplánované zakázky.</div>
+            </section>
+
+            <section class="panel compact-panel">
+              <div class="panel-head"><div><span class="eyebrow">Kontrola</span><h2>Co vyžaduje pozornost</h2></div></div>
+              <div class="attention-list" id="attentionList"></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Poslední změny</span><h2>Auditní stopa</h2></div><button class="link-button" data-go="history">Celá historie</button></div>
+            <div class="timeline" id="recentHistory"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-jobs">
+          <div class="toolbar">
+            <div class="search-box"><span>⌕</span><input id="jobSearch" type="search" placeholder="Hledat číslo zakázky, zákazníka, obec…"></div>
+            <select id="jobStatusFilter"><option value="">Všechny stavy</option><option>Poptávka</option><option>Domluva</option><option>Naplánováno</option><option>Probíhá</option><option>Dokončeno</option><option>Fakturováno</option><option>Zaplaceno</option><option>Zrušeno</option></select>
+          </div>
+          <section class="panel jobs-panel">
+            <div class="table-wrap"><table class="jobs-table"><thead><tr><th>Číslo</th><th>Zákazník / práce</th><th>Termín</th><th>Stav</th><th>Dohodnutá cena</th><th></th></tr></thead><tbody id="jobsBody"></tbody></table></div>
+            <div class="empty" id="jobsEmpty">Zatím nejsou vytvořené žádné zakázky.</div>
+          </section>
+        </section>
+
+        <section class="view" id="view-customers">
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Kontakty</span><h2>Zákazníci</h2></div></div>
+            <div class="cards-grid" id="customersGrid"></div>
+            <div class="empty" id="customersEmpty">Zákazníci se automaticky vytvoří z uložených zakázek.</div>
+          </section>
+        </section>
+
+        <section class="view" id="view-invoices">
+          <section class="panel placeholder-panel">
+            <div class="placeholder-icon">▤</div><h2>Faktury – připraveno pro 2. fázi</h2>
+            <p>Faktury budou mít vlastní číselnou řadu <strong>F-ROK-XXXX</strong> a pevnou vazbu na zakázku. Ostré číslo faktury se po vystavení nebude znovu používat.</p>
+            <div class="architecture-box"><span>Zakázka</span><b>→</b><span>Faktura</span><b>→</b><span>Platba</span></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-income">
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Finance</span><h2>Příjmy</h2></div><button class="button secondary small" id="addIncomeButton">+ Přidat platbu</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Datum</th><th>Zakázka</th><th>Popis</th><th>Způsob</th><th>Částka</th></tr></thead><tbody id="incomeBody"></tbody></table></div>
+            <div class="empty" id="incomeEmpty">Zatím nejsou zapsané žádné přijaté platby.</div>
+          </section>
+        </section>
+
+        <section class="view" id="view-expenses">
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Finance</span><h2>Výdaje</h2></div><button class="button secondary small" id="addExpenseButton">+ Přidat výdaj</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Datum</th><th>Zakázka</th><th>Kategorie</th><th>Popis</th><th>Částka</th></tr></thead><tbody id="expensesBody"></tbody></table></div>
+            <div class="empty" id="expensesEmpty">Zatím nejsou zapsané žádné výdaje.</div>
+          </section>
+        </section>
+
+        <section class="view" id="view-tax">
+          <div class="alert tax-alert">
+            <strong>Orientační kalkulačka pro rok 2026 – vedlejší OSVČ při zaměstnání.</strong>
+            Počítá rezervu z evidovaných přijatých plateb a zvoleného způsobu výdajů. Nenahrazuje daňové přiznání ani přehledy pro ČSSZ a zdravotní pojišťovnu.
+          </div>
+
+          <div class="tax-layout">
+            <section class="panel tax-settings-panel">
+              <div class="panel-head"><div><span class="eyebrow">Nastavení výpočtu</span><h2>Co se má počítat</h2></div></div>
+              <div class="tax-source-card">
+                <div><span>Příjmy evidované v administraci</span><strong id="taxRecordedIncome">0 Kč</strong></div>
+                <div><span>Skutečné výdaje evidované v administraci</span><strong id="taxRecordedExpenses">0 Kč</strong></div>
+              </div>
+              <form id="taxForm" class="tax-form">
+                <label><span>Zdroj částek</span>
+                  <select id="taxSource" name="source">
+                    <option value="records">Použít evidované příjmy a výdaje</option>
+                    <option value="manual">Zadat vlastní částky / odhad</option>
+                  </select>
+                </label>
+                <div class="tax-manual-grid" id="taxManualFields">
+                  <label><span>Příjmy ze samostatné činnosti</span><input id="taxManualIncome" name="manualIncome" type="number" min="0" step="1" inputmode="numeric" placeholder="Kč"></label>
+                  <label><span>Skutečné výdaje</span><input id="taxManualExpenses" name="manualExpenses" type="number" min="0" step="1" inputmode="numeric" placeholder="Kč"></label>
+                </div>
+                <label><span>Způsob uplatnění výdajů</span>
+                  <select id="taxExpenseMethod" name="expenseMethod">
+                    <option value="actual">Skutečné výdaje podle evidence</option>
+                    <option value="60">Výdajový paušál 60 %</option>
+                    <option value="80">Výdajový paušál 80 %</option>
+                    <option value="40">Výdajový paušál 40 %</option>
+                  </select>
+                  <small>Paušál zvol jen tehdy, pokud na něj daný druh činnosti skutečně spadá.</small>
+                </label>
+                <label><span>Počet měsíců vedlejší činnosti v roce 2026</span><input id="taxActiveMonths" name="activeMonths" type="number" min="1" max="12" step="1" value="12" inputmode="numeric"></label>
+                <label><span>Roční základ ze zaměstnání – jen pro kontrolu 23% sazby</span><input id="taxEmploymentBase" name="employmentBase" type="number" min="0" step="1000" inputmode="numeric" placeholder="Může zůstat 0"></label>
+                <label class="tax-check"><input id="taxCreditAtEmployer" name="creditAtEmployer" type="checkbox" checked><span>Základní slevu na poplatníka využívám u zaměstnavatele</span></label>
+                <div class="tax-manual-grid">
+                  <label><span>Už zaplacené zálohy zdravotní</span><input id="taxHealthPaid" name="healthPaid" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+                  <label><span>Už zaplacené zálohy sociální</span><input id="taxSocialPaid" name="socialPaid" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+                </div>
+                <label><span>Kolik už máš bokem jako rezervu</span><input id="taxAlreadyReserved" name="alreadyReserved" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+                <label class="tax-check"><input id="taxSafetyBuffer" name="safetyBuffer" type="checkbox" checked><span>Přidat 10% bezpečnostní polštář</span></label>
+                <button class="button primary" type="submit">Přepočítat rezervu</button>
+              </form>
+            </section>
+
+            <div class="tax-results-column">
+              <section class="tax-hero-card">
+                <span>Doporučeno mít celkem odloženo</span>
+                <strong id="taxRecommendedReserve">0 Kč</strong>
+                <small id="taxReserveCaption">včetně zvoleného bezpečnostního polštáře</small>
+                <div class="tax-rate-box"><span>Aktuálně odkládat z přijatých peněz</span><b id="taxReserveRate">0 %</b><small id="taxPerThousand">0 Kč z každých 1 000 Kč</small></div>
+                <div class="tax-remaining"><span>Ještě odložit</span><b id="taxStillToReserve">0 Kč</b></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head"><div><span class="eyebrow">Rozpad rezervy</span><h2>Co může být potřeba doplatit</h2></div></div>
+                <div class="tax-breakdown">
+                  <div><span>Daň z příjmů</span><strong id="taxIncomeTax">0 Kč</strong><small id="taxIncomeTaxNote">orientační přírůstek daně z podnikání</small></div>
+                  <div><span>Zdravotní pojištění</span><strong id="taxHealth">0 Kč</strong><small>13,5 % z 50 % daňového základu</small></div>
+                  <div><span>Sociální pojištění</span><strong id="taxSocial">0 Kč</strong><small id="taxSocialNote">podle rozhodné částky vedlejší SVČ</small></div>
+                  <div><span>Bezpečnostní polštář</span><strong id="taxBuffer">0 Kč</strong><small>10 % nad vypočtené povinnosti</small></div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head"><div><span class="eyebrow">Základ výpočtu</span><h2>Kontrola čísel</h2></div></div>
+                <div class="tax-basis-grid">
+                  <div><span>Příjmy</span><strong id="taxCalcIncome">0 Kč</strong></div>
+                  <div><span>Uplatněné výdaje</span><strong id="taxCalcExpenses">0 Kč</strong></div>
+                  <div><span>Daňový základ / zisk</span><strong id="taxProfit">0 Kč</strong></div>
+                  <div><span>Rozhodná částka sociálního</span><strong id="taxSocialThreshold">0 Kč</strong></div>
+                </div>
+                <div class="tax-status" id="taxSocialStatus"></div>
+              </section>
+
+              <section class="panel tax-rules-panel">
+                <h2>Pravidla použitá pro rok 2026</h2>
+                <ul>
+                  <li>Zdravotní: 13,5 % z vyměřovacího základu, který je 50 % daňového základu.</li>
+                  <li>Vedlejší sociální: rozhodná částka 117 521 Kč za celý rok, s krácením o 9 794 Kč za každý měsíc bez činnosti.</li>
+                  <li>Sociální vyměřovací základ: nejméně 55 % daňového základu; sazba pojistného 29,2 %.</li>
+                  <li>Daň: 15 %, nad roční hranici 1 762 812 Kč se na přesah používá 23 %.</li>
+                </ul>
+                <p>Výpočet je záměrně konzervativní. U skutečných výdajů kalkulačka předběžně považuje evidované výdaje za daňově uznatelné; před přiznáním je nutné je zkontrolovat. Konečná povinnost může být jiná podle dalších příjmů, odpočtů, slev a skutečného druhu živnosti.</p>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-history">
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Bezpečnost dat</span><h2>Historie změn</h2></div></div>
+            <p class="panel-intro">Každá důležitá změna se zapisuje do historie. Finanční záznamy se později nebudou mazat, ale stornovat nebo opravovat navazujícím záznamem.</p>
+            <div class="timeline" id="historyList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-export">
+          <div class="export-grid">
+            <section class="panel export-card"><div class="placeholder-icon">{ }</div><h2>Kompletní záloha JSON</h2><p>Obsahuje zakázky, zákazníky odvozené ze zakázek, příjmy, výdaje, číselné řady a historii změn aktuálního režimu.</p><button class="button primary" id="exportJsonButton">Stáhnout zálohu</button></section>
+            <section class="panel export-card"><div class="placeholder-icon">CSV</div><h2>Zakázky do CSV</h2><p>Jednoduchý export pro Excel, účetní nebo vlastní kontrolu. Exportuje pouze aktuální datový režim.</p><button class="button secondary" id="exportCsvButton">Stáhnout zakázky CSV</button></section>
+          </div>
+          <section class="panel danger-panel"><h2>Obnova testovacích dat</h2><p>Vymaže pouze aktuální režim a vytvoří znovu ukázková data. Ostrá a testovací data jsou fyzicky oddělená.</p><button class="button danger" id="resetDataButton">Resetovat aktuální režim</button></section>
+        </section>
+
+        <section class="view" id="view-job-detail">
+          <button class="back-button" id="backToJobs">← Zpět na zakázky</button>
+          <div id="jobDetail"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="jobModal">
+    <form method="dialog" id="jobForm">
+      <div class="modal-head"><div><span class="eyebrow">Nový záznam</span><h2>Nová zakázka</h2></div><button class="icon-button" value="cancel" type="button" data-close="jobModal">×</button></div>
+      <div class="form-grid">
+        <label><span>Jméno zákazníka *</span><input name="customerName" required></label>
+        <label><span>Telefon *</span><input name="phone" type="tel" required></label>
+        <label><span>E-mail</span><input name="email" type="email"></label>
+        <label><span>Obec / adresa *</span><input name="address" required></label>
+        <label class="full"><span>Název / stručný popis práce *</span><input name="title" required placeholder="Např. oprava kurníku"></label>
+        <label><span>Typ práce</span><select name="category"><option>Drobné opravy a montáže</option><option>Práce se dřevem</option><option>Dům a zahrada</option><option>Kurníky a chovatelské stavby</option><option>Praktická pomoc seniorům</option><option>Jiné</option></select></label>
+        <label><span>Stav</span><select name="status"><option>Poptávka</option><option>Domluva</option><option>Naplánováno</option><option>Probíhá</option><option>Dokončeno</option></select></label>
+        <label><span>Termín</span><input name="date" type="date"></label>
+        <label><span>Dohodnutá cena</span><input name="price" type="number" min="0" step="1" placeholder="Kč"></label>
+        <label class="full"><span>Poznámka</span><textarea name="note" rows="4" placeholder="Co bylo domluveno, materiál, přístup, zvláštnosti…"></textarea></label>
+      </div>
+      <div class="modal-foot"><button class="button ghost" type="button" data-close="jobModal">Zrušit</button><button class="button primary" type="submit">Vytvořit zakázku</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal small-modal" id="moneyModal">
+    <form method="dialog" id="moneyForm">
+      <div class="modal-head"><div><span class="eyebrow" id="moneyEyebrow">Finance</span><h2 id="moneyTitle">Přidat záznam</h2></div><button class="icon-button" value="cancel" type="button" data-close="moneyModal">×</button></div>
+      <input type="hidden" name="kind" id="moneyKind">
+      <div class="form-grid one-col">
+        <label><span>Datum *</span><input type="date" name="date" required></label>
+        <label><span>Zakázka</span><select name="jobId" id="moneyJobSelect"><option value="">Bez vazby na zakázku</option></select></label>
+        <label><span>Kategorie / způsob</span><select name="category" id="moneyCategory"></select></label>
+        <label><span>Popis *</span><input name="description" required></label>
+        <label><span>Částka *</span><input name="amount" type="number" min="0" step="1" required></label>
+      </div>
+      <div class="modal-foot"><button class="button ghost" type="button" data-close="moneyModal">Zrušit</button><button class="button primary" type="submit">Uložit</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
