@@ -1,0 +1,34 @@
+JIZERSKÝ PARŤÁK – FIREBASE TEST JE PŘIPRAVEN
+
+Firebase projekt: jizersky-partak
+Konfigurace Firebase je už vložená v zákaznickém webu i administraci.
+
+PŘED TESTEM ZKONTROLUJ VE FIREBASE:
+1. Authentication → Sign-in method:
+   - Email/Password = Enabled
+   - Anonymous = Enabled
+2. Firestore → Data:
+   - kolekce admins obsahuje dokument s UID tvého admin účtu
+   - dokument má např. pole role = admin
+3. Firestore → Rules:
+   - jsou publikována bezpečnostní pravidla z firestore.rules
+
+TESTOVACÍ REŽIM:
+- Zákaznický web ukládá poptávky s environment = test.
+- Admin testovací data drží odděleně od ostrých dat.
+- Pro první test nepoužívej skutečné údaje zákazníků.
+
+CO NAHRÁT NA GITHUB:
+- obsah složky web/ nahraj do repozitáře zákaznického webu
+- obsah složky admin/ nahraj do repozitáře admin testu
+- ZIP soubor samotný se na GitHub Pages nenahrává
+
+PRVNÍ TEST:
+1. Otevři admin a přihlas se účtem vytvořeným ve Firebase Authentication.
+2. Otevři zákaznický web v anonymním/privátním okně.
+3. Odešli testovací poptávku.
+4. V adminu otevři Poptávky – nový záznam se musí objevit v TEST režimu.
+5. Přijmi poptávku – vznikne testovací číslo zakázky TEST-Z-2026-xxxx.
+
+Pokud se objeví chyba Permission denied / Missing or insufficient permissions,
+nejdřív zkontroluj Authentication, dokument admins a publikovaná Firestore Rules.

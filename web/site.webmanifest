@@ -1,0 +1,21 @@
+{
+  "name": "Jizerský parťák",
+  "short_name": "Jizerský parťák",
+  "description": "Pomoc kolem domu, zahrady a hospodářství na Jablonecku a Liberecku.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f2e7",
+  "theme_color": "#184e2f",
+  "icons": [
+    {
+      "src": "assets/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

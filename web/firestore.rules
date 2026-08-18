@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isInquiryOwner(inquiryId) {
+      return signedIn() &&
+        get(/databases/$(database)/documents/inquiries/$(inquiryId)).data.ownerUid == request.auth.uid;
+    }
+
+    // Správce se vytváří ručně ve Firebase Console. Web si správce sám přidat nesmí.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Účetní a zakázková data jsou dostupná pouze správci.
+    match /modes/{mode}/{document=**} {
+      allow read, write: if isAdmin();
+    }
+    match /settings/{document} {
+      allow read, write: if isAdmin();
+    }
+
+    // Zákazník může založit jen vlastní poptávku. Seznam poptávek vidí pouze správce.
+    match /inquiries/{inquiryId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.environment in ['test','live']
+        && request.resource.data.status == 'Nová'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 60
+        && request.resource.data.description is string && request.resource.data.description.size() <= 6000
+        && request.resource.data.location is string && request.resource.data.location.size() <= 300;
+
+      allow get: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isAdmin();
+
+      // Po odeslání může zákaznický web pouze doplnit počet nahraných fotografií.
+      allow update: if isAdmin() || (
+        signedIn() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoCount','updatedAt'])
+      );
+      allow delete: if isAdmin();
+
+      match /photos/{photoId} {
+        allow create: if isInquiryOwner(inquiryId)
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.mime is string
+          && request.resource.data.mime.matches('image/.*')
+          && request.resource.data.base64 is string
+          && request.resource.data.base64.size() < 800000
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 220;
+        allow get, list: if isAdmin() || isInquiryOwner(inquiryId);
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
