@@ -1,6 +1,6 @@
 /* Jizerský parťák – Firebase konfigurace */
 window.JP_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBGHUj6_0ALI7DDHCHa6r2FOR24uuTLIbc",
+  apiKey: "AIzaSyBGHUj6_0ALI7DDHCHa6r2FOR24uuTlIBc",
   authDomain: "jizersky-partak.firebaseapp.com",
   projectId: "jizersky-partak",
   storageBucket: "jizersky-partak.firebasestorage.app",
